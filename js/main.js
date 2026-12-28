@@ -1,3 +1,4 @@
+import { initstars } from './state.js';
 import { drawframe } from './render.js';
 
 const globecvs = document.getElementById('globecvs');
@@ -10,5 +11,6 @@ function renderloop(){
 }
 
 window.onload = function(){
+  initstars();
   renderloop();
 };
