@@ -1,0 +1,115 @@
+:root{
+  --desk:#c4c0b4;
+  --deskdot:#9f9b8f;
+  --win:#edeae0;
+  --winbar:#dfdbd0;
+  --ink:#111111;
+  --muted:#555249;
+  --hi:#f9f8f4;
+  --mid:#8a867c;
+  --accent:#b82e24;
+}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background-color:var(--desk);
+  background-image:
+    linear-gradient(45deg, var(--deskdot) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--deskdot) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--deskdot) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--deskdot) 75%);
+  background-size:4px 4px;
+  background-position:0 0, 0 2px, 2px -2px, -2px 0;
+  color:var(--ink);
+  font-family:'Courier New', Courier, monospace;
+  font-size:13px;
+}
+.desktop{
+  position:relative;
+  width:100%;
+  height:calc(100vh - 26px);
+  margin-top:26px;
+  overflow:hidden;
+}
+.win{
+  position:absolute;
+  background:var(--win);
+  border:2px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);
+  display:flex;
+  flex-direction:column;
+}
+.titlebar{
+  height:22px;
+  border-bottom:2px solid var(--ink);
+  background:repeating-linear-gradient(
+    to bottom,
+    var(--win) 0px,
+    var(--win) 2px,
+    var(--ink) 2px,
+    var(--ink) 3px
+  );
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 4px;
+  cursor:grab;
+}
+.titlebar:active{cursor:grabbing}
+.titletxt{
+  background:var(--win);
+  padding:0 6px;
+  font-size:11px;
+  font-weight:700;
+}
+.titlepad{width:13px}
+.winbody{padding:7px}
+#winglobe{
+  left:204px;
+  top:19px;
+  width:494px;
+  z-index:20;
+}
+.canvasstage{
+  position:relative;
+  background:#d8d3c5;
+  border:2px solid var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+#globecvs{
+  width:100%;
+  height:auto;
+  aspect-ratio:240 / 216;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  display:block;
+  cursor:crosshair;
+  touch-action:none;
+}
+.statusbar{
+  border-top:2px solid var(--ink);
+  background:var(--winbar);
+  padding:3px 7px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:11px;
+  gap:8px;
+}
+.statmsg{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.statcount{
+  font-size:10px;
+  font-weight:700;
+  white-space:nowrap;
+}
