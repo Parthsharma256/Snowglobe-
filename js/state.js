@@ -23,7 +23,12 @@ export const st = {
   skymode: 'night',
   plaquetext: "NORTH POLE",
   moonblink: 0,
+  flaketype: 'snow',
+  targetflakes: 190,
+  windval: 2,
   tick: 0,
+  snowflakes: [],
+  snowpile: new Float32Array(cw),
   stars: []
 };
 
@@ -38,4 +43,43 @@ export function initstars(){
       st.stars.push({x:sx,y:sy,p:Math.random()*6.28,big:Math.random()>0.84});
     }
   }
+}
+
+export function inglobesafe(x, y, pad){
+  const dx = x - gcx;
+  const dy = y - gcy;
+  const r = grad - (pad || 0);
+  return dx*dx + dy*dy <= r*r;
+}
+
+export function groundprofile(x){
+  const dx = (x - gcx) / grad;
+  const hill = Math.sin(dx * 3.1) * 4 + Math.cos(dx * 5.2) * 2;
+  return groundy + hill;
+}
+
+export function resetsnowpile(){
+  for(let x=0;x<cw;x++) st.snowpile[x] = 0;
+}
+
+export function spawnflake(anywhere){
+  const a = Math.random()*Math.PI*2;
+  const r = Math.sqrt(Math.random())*(grad-5);
+  const fx = anywhere ? gcx + Math.cos(a)*r : gcx + (Math.random()*2 - 1)*(grad - 12);
+  const fy = anywhere ? gcy + Math.sin(a)*r : gcy - Math.sqrt(Math.max(0, (grad-6)*(grad-6) - (fx-gcx)*(fx-gcx))) + 3;
+  const colors = ['#fff49c','#ff7eb3','#8ae8ff','#ffd166','#ffffff'];
+  return {
+    x:fx,
+    y:fy,
+    vx:(Math.random()-0.5)*0.4,
+    vy:0.25 + Math.random()*0.45,
+    sz:Math.random()>0.74 ? 2 : 1,
+    ph:Math.random()*6.28,
+    col:colors[Math.floor(Math.random()*colors.length)]
+  };
+}
+
+export function syncflakecount(){
+  while(st.snowflakes.length < st.targetflakes) st.snowflakes.push(spawnflake(true));
+  if(st.snowflakes.length > st.targetflakes) st.snowflakes.length = st.targetflakes;
 }

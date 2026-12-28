@@ -1,4 +1,4 @@
-import { cw, ch, gcx, gcy, grad, groundy, bayer4, skypals, st } from './state.js';
+import { cw, ch, gcx, gcy, grad, groundy, bayer4, skypals, st, groundprofile } from './state.js';
 
 export function drawpxring(ctx, cx, cy, rad, col){
   ctx.fillStyle = col;
@@ -149,9 +149,34 @@ function drawmountains(ctx){
   drawpxtri(ctx, 105, 117, 114, 107, 123, 117, cap);
 }
 
+function drawground(ctx){
+  for(let x = gcx - grad; x < gcx + grad; x++){
+    const gy = Math.floor(groundprofile(x) - st.snowpile[x]);
+    for(let y = gy; y < gcy + grad; y++){
+      const dx = x - gcx;
+      const dy = y - gcy;
+      if(dx*dx + dy*dy > grad*grad) continue;
+      if(y === gy){
+        ctx.fillStyle = '#ffffff';
+      }else if(y < gy + 8){
+        ctx.fillStyle = '#eef4fa';
+      }else if(y < gy + 20){
+        ctx.fillStyle = ((x+y)&1) ? '#dce7f3' : '#e6eff8';
+      }else{
+        ctx.fillStyle = '#c4d5e8';
+      }
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  ctx.fillStyle = '#b82e24';
+  ctx.fillRect(gcx - 42, groundy + 16, 2, 5);
+  ctx.fillRect(gcx - 40, groundy + 15, 2, 1);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(gcx - 42, groundy + 17, 2, 1);
+  ctx.fillRect(gcx - 42, groundy + 19, 2, 1);
+}
+
 export function drawframe(ctx){
-  st.tick++;
-  if(st.moonblink > 0) st.moonblink--;
   ctx.fillStyle = '#d8d3c5';
   ctx.fillRect(0, 0, cw, ch);
   ctx.save();
@@ -160,7 +185,16 @@ export function drawframe(ctx){
   ctx.clip();
   drawdithersky(ctx);
   drawmountains(ctx);
+  drawground(ctx);
+  for(let i=0;i<st.snowflakes.length;i++){
+    const f = st.snowflakes[i];
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(f.x), Math.round(f.y), f.sz, f.sz);
+  }
   ctx.restore();
   drawpxring(ctx, gcx, gcy, grad + 1, '#111111');
   drawbase(ctx);
+  if(st.tick % 12 === 0){
+    document.getElementById('statcount').textContent = st.snowflakes.length + ' ' + st.flaketype.toUpperCase();
+  }
 }
