@@ -27,7 +27,9 @@ export const st = {
   targetflakes: 190,
   windval: 2,
   tick: 0,
+  placeditems: [],
   snowflakes: [],
+  smokepts: [],
   snowpile: new Float32Array(cw),
   stars: []
 };

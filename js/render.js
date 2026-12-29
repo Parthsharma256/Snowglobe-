@@ -176,6 +176,84 @@ function drawground(ctx){
   ctx.fillRect(gcx - 42, groundy + 19, 2, 1);
 }
 
+function drawcabin(ctx, x, y, v, q, lit){
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  const badbulb = lit && q === 1 && ((st.tick + rx) % 190 < 6);
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(rx - 13, ry - 14, 26, 15);
+  ctx.fillStyle = v ? '#8a4332' : '#7a5236';
+  ctx.fillRect(rx - 12, ry - 13, 24, 13);
+  ctx.fillStyle = v ? '#6e3224' : '#5e3c25';
+  for(let ly=ry-11; ly<ry; ly+=3) ctx.fillRect(rx-12, ly, 24, 1);
+  ctx.fillStyle = '#3c2518';
+  ctx.fillRect(rx - 3, ry - 8, 6, 8);
+  const wincol1 = lit ? '#ffdf6b' : '#4a6282';
+  const wincol2 = (lit && !badbulb) ? '#ffdf6b' : '#3a4c66';
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(rx - 10, ry - 10, 6, 6);
+  ctx.fillRect(rx + 4, ry - 10, 6, 6);
+  ctx.fillStyle = wincol1;
+  ctx.fillRect(rx - 9, ry - 9, 4, 4);
+  ctx.fillStyle = wincol2;
+  ctx.fillRect(rx + 5, ry - 9, 4, 4);
+  if(lit){
+    drawditherglow(ctx, rx - 7, ry - 7, 5, '#ffe066');
+    if(!badbulb) drawditherglow(ctx, rx + 7, ry - 7, 5, '#ffe066');
+  }
+  const chimx = rx + (q < 0 ? -9 : 6);
+  ctx.fillStyle = '#554742';
+  ctx.fillRect(chimx, ry - 26, 4, 9);
+  ctx.fillStyle = '#111111';
+  for(let r=0;r<11;r++) ctx.fillRect(rx - 15 + r, ry - 14 - r, 30 - r*2, 1);
+  ctx.fillStyle = v ? '#b8322a' : '#495a74';
+  for(let r=0;r<9;r++) ctx.fillRect(rx - 13 + r, ry - 14 - r, 26 - r*2, 1);
+  ctx.fillStyle = '#ffffff';
+  for(let r=0;r<5;r++) ctx.fillRect(rx - 14 + r*2, ry - 15 - r*2, 28 - r*4, 2);
+  if(st.tick % 22 === (rx % 22)){
+    st.smokepts.push({x:chimx+1, y:ry-27, vy:-0.25, life:40});
+  }
+}
+
+function drawpine(ctx, x, y, v, q){
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  const lean = q || 0;
+  const tall = v ? 24 : 19;
+  ctx.fillStyle = '#4c3222';
+  ctx.fillRect(rx - 2, ry - 4, 4, 5);
+  for(let layer=0; layer<3; layer++){
+    const by = ry - 4 - layer*5;
+    const hw = 9 - layer*2 + (v ? 1 : 0);
+    const lh = 7 + (v ? 1 : 0);
+    const ox = layer === 2 ? lean : 0;
+    for(let row=0; row<lh; row++){
+      const w = Math.max(1, Math.round(hw * (1 - row/lh)));
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(rx + ox - w - 1, by - row, (w+1)*2, 1);
+      ctx.fillStyle = row > lh - 3 ? '#eaf4ff' : (layer === 0 ? '#1b5038' : '#266847');
+      ctx.fillRect(rx + ox - w, by - row, w*2, 1);
+    }
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(rx + lean - 1, ry - tall, 2, 2);
+}
+
+function drawlamp(ctx, x, y, lit){
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  if(lit){
+    const fl = (Math.sin(st.tick*0.23 + rx) > -0.75) ? 10 : 7;
+    drawditherglow(ctx, rx, ry - 15, fl, '#ffe680');
+  }
+  ctx.fillStyle = '#1a1c22';
+  ctx.fillRect(rx - 2, ry - 1, 5, 2);
+  ctx.fillRect(rx, ry - 14, 1, 13);
+  ctx.fillRect(rx - 2, ry - 18, 5, 1);
+  ctx.fillStyle = lit ? '#ffe680' : '#b7c2d0';
+  ctx.fillRect(rx - 1, ry - 17, 3, 4);
+}
+
 export function drawframe(ctx){
   ctx.fillStyle = '#d8d3c5';
   ctx.fillRect(0, 0, cw, ch);
@@ -186,6 +264,21 @@ export function drawframe(ctx){
   drawdithersky(ctx);
   drawmountains(ctx);
   drawground(ctx);
+  const lit = skypals[st.skymode].glow;
+  const sorted = st.placeditems.slice().sort((a,b)=>a.y - b.y);
+  for(let i=0;i<sorted.length;i++){
+    const it = sorted[i];
+    if(it.type === 'cabin') drawcabin(ctx, it.x, it.y, it.v, it.q, lit);
+    else if(it.type === 'pine') drawpine(ctx, it.x, it.y, it.v, it.q);
+    else if(it.type === 'lamp') drawlamp(ctx, it.x, it.y, lit);
+  }
+  for(let i=0;i<st.smokepts.length;i++){
+    const p = st.smokepts[i];
+    if(p.life > 14 || ((p.life & 1) === 0)){
+      ctx.fillStyle = '#dfe6f0';
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
+    }
+  }
   for(let i=0;i<st.snowflakes.length;i++){
     const f = st.snowflakes[i];
     ctx.fillStyle = '#ffffff';

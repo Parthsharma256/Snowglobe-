@@ -1,4 +1,16 @@
-import { cw, gcx, gcy, grad, st, groundprofile, spawnflake, syncflakecount } from './state.js';
+import { cw, gcx, gcy, grad, st, groundprofile, resetsnowpile, spawnflake, syncflakecount } from './state.js';
+
+export function loadstarter(){
+  st.placeditems = [
+    {type:'pine',x:67,y:134,v:0,q:-1},
+    {type:'pine',x:81,y:129,v:1,q:1},
+    {type:'cabin',x:95,y:139,v:0,q:0},
+    {type:'lamp',x:116,y:141,v:0,q:0},
+    {type:'cabin',x:148,y:136,v:1,q:1},
+    {type:'pine',x:170,y:134,v:0,q:0}
+  ];
+  resetsnowpile();
+}
 
 export function updatesim(){
   st.tick++;
@@ -31,5 +43,12 @@ export function updatesim(){
       }
       st.snowflakes[i] = spawnflake(false);
     }
+  }
+  for(let i=st.smokepts.length-1;i>=0;i--){
+    const p = st.smokepts[i];
+    p.y += p.vy;
+    p.x += st.windval*0.03 + Math.sin(st.tick*0.1 + i)*0.08;
+    p.life--;
+    if(p.life <= 0) st.smokepts.splice(i, 1);
   }
 }
