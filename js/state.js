@@ -20,6 +20,7 @@ export const skypals = {
 };
 
 export const st = {
+  curtool: 'cabin',
   skymode: 'night',
   plaquetext: "NORTH POLE",
   moonblink: 0,

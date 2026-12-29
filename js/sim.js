@@ -1,4 +1,15 @@
-import { cw, gcx, gcy, grad, st, groundprofile, resetsnowpile, spawnflake, syncflakecount } from './state.js';
+import { cw, gcx, gcy, grad, groundy, skypals, st, groundprofile, inglobesafe, resetsnowpile, spawnflake, syncflakecount } from './state.js';
+
+let flashid = null;
+export function setstatus(txt, flash){
+  document.getElementById('statmsg').textContent = txt;
+  if(flash){
+    const sb = document.getElementById('statusbar');
+    sb.classList.add('flash');
+    clearTimeout(flashid);
+    flashid = setTimeout(()=>sb.classList.remove('flash'), 280);
+  }
+}
 
 export function loadstarter(){
   st.placeditems = [
@@ -12,6 +23,64 @@ export function loadstarter(){
     {type:'train',x:120,y:157,v:0,q:0}
   ];
   resetsnowpile();
+  setstatus('loaded starter one');
+}
+
+export function removenearest(x, y){
+  let best = -1;
+  let bd = 26*26;
+  for(let i=0;i<st.placeditems.length;i++){
+    const dx = st.placeditems[i].x - x;
+    const dy = st.placeditems[i].y - y;
+    const d2 = dx*dx + dy*dy;
+    if(d2 < bd){
+      bd = d2;
+      best = i;
+    }
+  }
+  if(best >= 0){
+    const gone = st.placeditems.splice(best, 1)[0];
+    setstatus('removed ' + gone.type);
+  }
+}
+
+export function dropitem(x, y){
+  if(skypals[st.skymode].star && Math.hypot(x - (gcx + 35), y - (gcy - 42)) < 12){
+    st.moonblink = 24;
+    setstatus('the moon just blinked!!');
+    return;
+  }
+  if(!inglobesafe(x, y, 8)){
+    setstatus('click inside the globe!');
+    return;
+  }
+  if(st.curtool === 'erase'){
+    removenearest(x, y);
+    return;
+  }
+  let py = y;
+  if(st.curtool === 'ufo'){
+    py = Math.max(gcy - grad + 18, Math.min(groundy - 34, y));
+  }else if(st.curtool === 'train'){
+    const existing = st.placeditems.findIndex(i=>i.type==='train');
+    if(existing >= 0) st.placeditems.splice(existing, 1);
+    py = 157;
+  }else{
+    py = Math.max(groundy - 8, Math.min(gcy + grad - 16, y));
+  }
+  const q = Math.floor(Math.random()*3) - 1;
+  st.placeditems.push({type:st.curtool, x:Math.round(x), y:Math.round(py), v:Math.random()>0.5?1:0, q:q});
+  if(st.placeditems.length > 48) st.placeditems.shift();
+  const lines = {
+    cabin:'put a cabin',
+    pine:'added a tree',
+    lamp:'put a lamp',
+    snowman:'made a snowman!',
+    train:'train is on!',
+    fire:'lit a fire!!',
+    ufo:'ufo!!'
+  };
+  setstatus(lines[st.curtool] || 'ok.');
 }
 
 export function updatesim(){

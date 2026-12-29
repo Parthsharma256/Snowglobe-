@@ -68,6 +68,24 @@ html,body{
 }
 .titlepad{width:13px}
 .winbody{padding:7px}
+.closebox{
+  width:13px;
+  height:13px;
+  background:var(--win);
+  border:1.5px solid var(--ink);
+  cursor:pointer;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  line-height:1;
+  color:var(--ink);
+}
+.closebox:hover{
+  background:var(--ink);
+  color:var(--win);
+}
 #winglobe{
   left:204px;
   top:19px;
@@ -112,4 +130,53 @@ html,body{
   font-size:10px;
   font-weight:700;
   white-space:nowrap;
+}
+.statusbar.flash{
+  background:var(--ink);
+  color:var(--win);
+}
+#wintools{
+  left:14px;
+  top:41px;
+  width:176px;
+  z-index:25;
+}
+.toolgrid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+}
+.toolbtn{
+  background:var(--hi);
+  border:2px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink);
+  padding:5px 2px 4px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  font-family:inherit;
+  font-size:10px;
+  font-weight:700;
+  color:var(--ink);
+}
+.toolbtn:active{
+  transform:translate(1px,1px);
+  box-shadow:1px 1px 0 var(--ink);
+}
+.toolbtn.active{
+  background:var(--ink);
+  color:var(--hi);
+  box-shadow:none;
+  transform:translate(1px,1px);
+}
+.toolbtn.active svg{filter:invert(1)}
+.toolhint{
+  margin-top:6px;
+  font-size:11px;
+  line-height:1.25;
+  color:var(--muted);
+  border-top:1px dashed var(--mid);
+  padding-top:4px;
 }
