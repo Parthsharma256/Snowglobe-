@@ -219,3 +219,17 @@ export function updatesim(){
     if(p.life <= 0) st.steampuffs.splice(i, 1);
   }
 }
+
+export function syncuichips(){
+  document.getElementById('slsnow').value = st.targetflakes;
+  document.getElementById('lblsnow').textContent = st.targetflakes;
+  document.getElementById('slwind').value = st.windval;
+  document.getElementById('lblwind').textContent = st.windval;
+  document.getElementById('btntape').classList.toggle('show', st.glasscracked && !st.glasstaped);
+  document.querySelectorAll('#skychips .pxchip').forEach(b=>{
+    b.classList.toggle('active', b.dataset.sky === st.skymode);
+  });
+  document.querySelectorAll('#flakemode .pxchip').forEach(b=>{
+    b.classList.toggle('active', b.dataset.flake === st.flaketype);
+  });
+}

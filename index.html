@@ -71,12 +71,37 @@
   </div>
 
   <div class="win" id="wincontrols">
-    <div class="titlebar">
-      <span class="titlepad"></span>
+    <div class="titlebar" data-drag="wincontrols">
+      <button class="closebox" data-close="wincontrols" aria-label="Close">x</button>
       <span class="titletxt">SKY &amp; NOISE</span>
       <span class="titlepad"></span>
     </div>
     <div class="winbody">
+      <div class="ctrlgrp">
+        <div class="ctrllbl"><span>SNOW</span><span id="lblsnow">190</span></div>
+        <input type="range" class="pxslider" id="slsnow" min="30" max="360" value="190">
+      </div>
+      <div class="ctrlgrp">
+        <div class="ctrllbl"><span>WIND</span><span id="lblwind">2</span></div>
+        <input type="range" class="pxslider" id="slwind" min="-10" max="10" value="2">
+      </div>
+      <div class="ctrlgrp">
+        <div class="ctrllbl"><span>SKY</span></div>
+        <div class="chiprow" id="skychips">
+          <button class="pxchip" data-sky="day">DAY</button>
+          <button class="pxchip" data-sky="dusk">DUSK</button>
+          <button class="pxchip active" data-sky="night">NIGHT</button>
+          <button class="pxchip" data-sky="aurora">AURORA</button>
+        </div>
+      </div>
+      <div class="ctrlgrp">
+        <div class="ctrllbl"><span>FALLOUT</span></div>
+        <div class="chiprow3" id="flakemode">
+          <button class="pxchip active" data-flake="snow">SNOW</button>
+          <button class="pxchip" data-flake="glitter">GLITTR</button>
+          <button class="pxchip" data-flake="coal">COAL</button>
+        </div>
+      </div>
       <div class="actionrow">
         <button class="pxbtn danger" id="btnshake">SHAKE!!</button>
         <button class="pxbtn" id="btnflip">FLIP!</button>

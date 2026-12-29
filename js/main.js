@@ -1,6 +1,6 @@
 import { cw, ch, st, initstars, syncflakecount } from './state.js';
 import { drawframe } from './render.js';
-import { updatesim, loadstarter, dropitem, removenearest, setstatus, triggerShake, tapeglass, triggerFlip } from './sim.js';
+import { updatesim, loadstarter, dropitem, removenearest, setstatus, triggerShake, tapeglass, triggerFlip, syncuichips } from './sim.js';
 
 const globecvs = document.getElementById('globecvs');
 const globectx = globecvs.getContext('2d');
@@ -65,6 +65,32 @@ document.querySelectorAll('#toolgrid .toolbtn').forEach(btn=>{
   });
 });
 
+document.getElementById('slsnow').addEventListener('input', ev=>{
+  st.targetflakes = parseInt(ev.target.value, 10);
+  document.getElementById('lblsnow').textContent = st.targetflakes;
+});
+
+document.getElementById('slwind').addEventListener('input', ev=>{
+  st.windval = parseInt(ev.target.value, 10);
+  document.getElementById('lblwind').textContent = st.windval;
+});
+
+document.querySelectorAll('#skychips .pxchip').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    st.skymode = btn.dataset.sky;
+    syncuichips();
+    setstatus('sky set to ' + st.skymode);
+  });
+});
+
+document.querySelectorAll('#flakemode .pxchip').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    st.flaketype = btn.dataset.flake;
+    syncuichips();
+    setstatus(st.flaketype === 'coal' ? 'coal rain lol' : 'set to ' + st.flaketype);
+  });
+});
+
 document.getElementById('btnshake').addEventListener('click', ()=>triggerShake(13));
 document.getElementById('btnflip').addEventListener('click', triggerFlip);
 document.getElementById('btntape').addEventListener('click', tapeglass);
@@ -78,6 +104,7 @@ function renderloop(){
 window.onload = function(){
   initstars();
   loadstarter();
+  syncuichips();
   syncflakecount();
   renderloop();
 };
