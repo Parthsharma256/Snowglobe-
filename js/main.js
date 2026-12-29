@@ -1,5 +1,6 @@
 import { cw, ch, st, initstars, syncflakecount } from './state.js';
 import { drawframe } from './render.js';
+import { playbeep, stopcarol, stepcarol, resetcarol } from './audio.js';
 import { updatesim, loadstarter, dropitem, removenearest, setstatus, triggerShake, tapeglass, triggerFlip, syncuichips } from './sim.js';
 
 const globecvs = document.getElementById('globecvs');
@@ -61,6 +62,7 @@ document.querySelectorAll('#toolgrid .toolbtn').forEach(btn=>{
     st.curtool = btn.dataset.tool;
     document.querySelectorAll('#toolgrid .toolbtn').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
+    playbeep(520, 0.04, 'square', 0.03);
     setstatus('using ' + st.curtool);
   });
 });
@@ -79,6 +81,7 @@ document.querySelectorAll('#skychips .pxchip').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     st.skymode = btn.dataset.sky;
     syncuichips();
+    playbeep(420, 0.05, 'triangle', 0.04);
     setstatus('sky set to ' + st.skymode);
   });
 });
@@ -87,7 +90,23 @@ document.querySelectorAll('#flakemode .pxchip').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     st.flaketype = btn.dataset.flake;
     syncuichips();
+    playbeep(380, 0.05, 'square', 0.04);
     setstatus(st.flaketype === 'coal' ? 'coal rain lol' : 'set to ' + st.flaketype);
+  });
+});
+
+document.querySelectorAll('#carolchips .pxchip').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    st.carolmode = btn.dataset.carol;
+    resetcarol();
+    syncuichips();
+    if(st.carolmode === 'off'){
+      stopcarol();
+      setstatus('music off');
+    }else{
+      stepcarol();
+      setstatus('playing ' + btn.textContent.toLowerCase());
+    }
   });
 });
 

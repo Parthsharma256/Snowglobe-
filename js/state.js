@@ -25,6 +25,8 @@ export const st = {
   plaquetext: "NORTH POLE",
   moonblink: 0,
   flaketype: 'snow',
+  carolmode: 'off',
+  sfxon: true,
   targetflakes: 190,
   windval: 2,
   shakepower: 0,

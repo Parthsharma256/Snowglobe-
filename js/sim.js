@@ -1,4 +1,5 @@
 import { cw, gcx, gcy, grad, groundy, skypals, st, groundprofile, inglobesafe, resetsnowpile, spawnflake, syncflakecount } from './state.js';
+import { playbeep, playshakerattle } from './audio.js';
 
 let flashid = null;
 export function setstatus(txt, flash){
@@ -14,6 +15,7 @@ export function setstatus(txt, flash){
 export function triggerShake(power){
   st.shakepower = Math.min(18, st.shakepower + (power || 10));
   st.shakedamage += (power || 10);
+  playshakerattle();
   for(let i=0;i<st.snowflakes.length;i++){
     const f = st.snowflakes[i];
     const ang = Math.atan2(f.y - gcy, f.x - gcx) + Math.PI*0.65;
@@ -26,6 +28,8 @@ export function triggerShake(power){
     st.glasscracked = true;
     st.glasstaped = false;
     document.getElementById('btntape').classList.add('show');
+    playbeep(1420, 0.05, 'sawtooth', 0.06);
+    playbeep(980, 0.09, 'square', 0.05);
     setstatus('welp u cracked the glass!!', true);
     return;
   }
@@ -46,11 +50,15 @@ export function tapeglass(){
   st.glasstaped = true;
   st.shakedamage = 0;
   document.getElementById('btntape').classList.remove('show');
+  playbeep(340, 0.06, 'square', 0.04);
+  playbeep(440, 0.06, 'square', 0.04);
   setstatus('put tape on it, gud as new!!', true);
 }
 
 export function triggerFlip(){
   st.fliptimer = 95;
+  playbeep(280, 0.12, 'triangle', 0.06);
+  playbeep(190, 0.16, 'triangle', 0.05);
   for(let x=0;x<cw;x++) st.snowpile[x] = 0;
   for(let i=0;i<st.snowflakes.length;i++){
     st.snowflakes[i].vy = -2.2 - Math.random()*1.8;
@@ -78,6 +86,23 @@ export function loadstarter(){
   setstatus('loaded starter one');
 }
 
+export function syncuichips(){
+  document.getElementById('slsnow').value = st.targetflakes;
+  document.getElementById('lblsnow').textContent = st.targetflakes;
+  document.getElementById('slwind').value = st.windval;
+  document.getElementById('lblwind').textContent = st.windval;
+  document.getElementById('btntape').classList.toggle('show', st.glasscracked && !st.glasstaped);
+  document.querySelectorAll('#skychips .pxchip').forEach(b=>{
+    b.classList.toggle('active', b.dataset.sky === st.skymode);
+  });
+  document.querySelectorAll('#flakemode .pxchip').forEach(b=>{
+    b.classList.toggle('active', b.dataset.flake === st.flaketype);
+  });
+  document.querySelectorAll('#carolchips .pxchip').forEach(b=>{
+    b.classList.toggle('active', b.dataset.carol === st.carolmode);
+  });
+}
+
 export function removenearest(x, y){
   let best = -1;
   let bd = 26*26;
@@ -92,6 +117,7 @@ export function removenearest(x, y){
   }
   if(best >= 0){
     const gone = st.placeditems.splice(best, 1)[0];
+    playbeep(210, 0.08, 'sawtooth', 0.04);
     setstatus('removed ' + gone.type);
   }
 }
@@ -99,6 +125,7 @@ export function removenearest(x, y){
 export function dropitem(x, y){
   if(skypals[st.skymode].star && Math.hypot(x - (gcx + 35), y - (gcy - 42)) < 12){
     st.moonblink = 24;
+    playbeep(920, 0.05, 'sine', 0.04);
     setstatus('the moon just blinked!!');
     return;
   }
@@ -123,6 +150,7 @@ export function dropitem(x, y){
   const q = Math.floor(Math.random()*3) - 1;
   st.placeditems.push({type:st.curtool, x:Math.round(x), y:Math.round(py), v:Math.random()>0.5?1:0, q:q});
   if(st.placeditems.length > 48) st.placeditems.shift();
+  playbeep(st.curtool === 'ufo' ? 760 : 480 + Math.random()*140, 0.07, 'square', 0.045);
   const lines = {
     cabin:'put a cabin',
     pine:'added a tree',
@@ -218,18 +246,4 @@ export function updatesim(){
     p.life--;
     if(p.life <= 0) st.steampuffs.splice(i, 1);
   }
-}
-
-export function syncuichips(){
-  document.getElementById('slsnow').value = st.targetflakes;
-  document.getElementById('lblsnow').textContent = st.targetflakes;
-  document.getElementById('slwind').value = st.windval;
-  document.getElementById('lblwind').textContent = st.windval;
-  document.getElementById('btntape').classList.toggle('show', st.glasscracked && !st.glasstaped);
-  document.querySelectorAll('#skychips .pxchip').forEach(b=>{
-    b.classList.toggle('active', b.dataset.sky === st.skymode);
-  });
-  document.querySelectorAll('#flakemode .pxchip').forEach(b=>{
-    b.classList.toggle('active', b.dataset.flake === st.flaketype);
-  });
 }
