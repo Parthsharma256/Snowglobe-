@@ -1,6 +1,6 @@
 import { cw, ch, st, initstars, syncflakecount } from './state.js';
 import { drawframe } from './render.js';
-import { updatesim, loadstarter, dropitem, removenearest, setstatus } from './sim.js';
+import { updatesim, loadstarter, dropitem, removenearest, setstatus, triggerShake, tapeglass, triggerFlip } from './sim.js';
 
 const globecvs = document.getElementById('globecvs');
 const globectx = globecvs.getContext('2d');
@@ -14,10 +14,40 @@ function canvaspt(ev){
   };
 }
 
+let pointerdown = false;
+let lastpx = 0;
+let lastpy = 0;
+let dragdist = 0;
+
 globecvs.addEventListener('pointerdown', ev=>{
   if(ev.button === 2) return;
-  const pt = canvaspt(ev);
-  dropitem(pt.x, pt.y);
+  pointerdown = true;
+  dragdist = 0;
+  lastpx = ev.clientX;
+  lastpy = ev.clientY;
+  globecvs.setPointerCapture(ev.pointerId);
+});
+
+globecvs.addEventListener('pointermove', ev=>{
+  if(!pointerdown) return;
+  const dx = ev.clientX - lastpx;
+  const dy = ev.clientY - lastpy;
+  const step = Math.hypot(dx, dy);
+  dragdist += step;
+  lastpx = ev.clientX;
+  lastpy = ev.clientY;
+  if(dragdist > 28 && step > 9){
+    triggerShake(Math.min(7, step * 0.18));
+  }
+});
+
+globecvs.addEventListener('pointerup', ev=>{
+  if(!pointerdown) return;
+  pointerdown = false;
+  if(dragdist < 14){
+    const pt = canvaspt(ev);
+    dropitem(pt.x, pt.y);
+  }
 });
 
 globecvs.addEventListener('contextmenu', ev=>{
@@ -34,6 +64,10 @@ document.querySelectorAll('#toolgrid .toolbtn').forEach(btn=>{
     setstatus('using ' + st.curtool);
   });
 });
+
+document.getElementById('btnshake').addEventListener('click', ()=>triggerShake(13));
+document.getElementById('btnflip').addEventListener('click', triggerFlip);
+document.getElementById('btntape').addEventListener('click', tapeglass);
 
 function renderloop(){
   updatesim();

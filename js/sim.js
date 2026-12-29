@@ -11,6 +11,54 @@ export function setstatus(txt, flash){
   }
 }
 
+export function triggerShake(power){
+  st.shakepower = Math.min(18, st.shakepower + (power || 10));
+  st.shakedamage += (power || 10);
+  for(let i=0;i<st.snowflakes.length;i++){
+    const f = st.snowflakes[i];
+    const ang = Math.atan2(f.y - gcy, f.x - gcx) + Math.PI*0.65;
+    const spd = 1.4 + Math.random()*3.2;
+    f.vx += Math.cos(ang)*spd + (Math.random()-0.5)*2.2;
+    f.vy += Math.sin(ang)*spd - 1.6;
+  }
+  for(let x=0;x<cw;x++) st.snowpile[x] *= 0.25;
+  if(st.shakedamage > 44 && !st.glasscracked){
+    st.glasscracked = true;
+    st.glasstaped = false;
+    document.getElementById('btntape').classList.add('show');
+    setstatus('welp u cracked the glass!!', true);
+    return;
+  }
+  const quips = [
+    'woah chill!!',
+    'snowman hat flew off lol',
+    'dont shake it too hard!',
+    'shook it!'
+  ];
+  setstatus(quips[Math.floor(Math.random()*quips.length)]);
+}
+
+export function tapeglass(){
+  if(!st.glasscracked){
+    setstatus('its not even cracked!');
+    return;
+  }
+  st.glasstaped = true;
+  st.shakedamage = 0;
+  document.getElementById('btntape').classList.remove('show');
+  setstatus('put tape on it, gud as new!!', true);
+}
+
+export function triggerFlip(){
+  st.fliptimer = 95;
+  for(let x=0;x<cw;x++) st.snowpile[x] = 0;
+  for(let i=0;i<st.snowflakes.length;i++){
+    st.snowflakes[i].vy = -2.2 - Math.random()*1.8;
+    st.snowflakes[i].vx += (Math.random()-0.5)*2.4;
+  }
+  setstatus('flipped it upside down!!', true);
+}
+
 export function loadstarter(){
   st.placeditems = [
     {type:'pine',x:67,y:134,v:0,q:-1},
@@ -22,6 +70,10 @@ export function loadstarter(){
     {type:'snowman',x:126,y:148,v:0,q:-1},
     {type:'train',x:120,y:157,v:0,q:0}
   ];
+  st.glasscracked = false;
+  st.glasstaped = false;
+  st.shakedamage = 0;
+  document.getElementById('btntape').classList.remove('show');
   resetsnowpile();
   setstatus('loaded starter one');
 }

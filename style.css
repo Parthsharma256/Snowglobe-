@@ -180,3 +180,40 @@ html,body{
   border-top:1px dashed var(--mid);
   padding-top:4px;
 }
+#wincontrols{
+  left:718px;
+  top:53px;
+  width:214px;
+  z-index:22;
+}
+.actionrow{
+  display:grid;
+  grid-template-columns:1.3fr 1fr;
+  gap:4px;
+  margin-top:7px;
+}
+.pxbtn{
+  background:var(--hi);
+  border:2px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink);
+  padding:5px 5px;
+  font-family:inherit;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  color:var(--ink);
+}
+.pxbtn:active{
+  transform:translate(2px,2px);
+  box-shadow:none;
+}
+.pxbtn.danger{
+  background:var(--accent);
+  color:var(--hi);
+}
+.pxbtn.full{
+  width:100%;
+  margin-top:4px;
+}
+#btntape{display:none}
+#btntape.show{display:block;background:#e6d5a3}
