@@ -1,7 +1,7 @@
-import { cw, ch, st, initstars, syncflakecount } from './state.js';
+import { cw, ch, st, initstars, syncflakecount, resetsnowpile } from './state.js';
 import { drawframe } from './render.js';
 import { playbeep, stopcarol, stepcarol, resetcarol } from './audio.js';
-import { updatesim, loadstarter, dropitem, removenearest, setstatus, triggerShake, tapeglass, triggerFlip, syncuichips } from './sim.js';
+import { updatesim, loadstarter, loadchaos, dropitem, removenearest, setstatus, triggerShake, tapeglass, triggerFlip, syncuichips } from './sim.js';
 
 const globecvs = document.getElementById('globecvs');
 const globectx = globecvs.getContext('2d');
@@ -114,6 +114,63 @@ document.getElementById('btnshake').addEventListener('click', ()=>triggerShake(1
 document.getElementById('btnflip').addEventListener('click', triggerFlip);
 document.getElementById('btntape').addEventListener('click', tapeglass);
 
+document.getElementById('btnmute').addEventListener('click', ev=>{
+  st.sfxon = !st.sfxon;
+  ev.target.textContent = st.sfxon ? 'SFX:ON' : 'SFX:OFF';
+  if(!st.sfxon) stopcarol();
+  else if(st.carolmode !== 'off') stepcarol();
+});
+
+function closeallmenus(){
+  document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('open'));
+  document.querySelectorAll('.menubtn').forEach(b=>b.classList.remove('open'));
+}
+
+document.querySelectorAll('.menubtn[data-menu]').forEach(btn=>{
+  btn.addEventListener('click', ev=>{
+    ev.stopPropagation();
+    const id = btn.dataset.menu;
+    const dd = document.getElementById(id);
+    const wasopen = dd.classList.contains('open');
+    closeallmenus();
+    if(!wasopen){
+      dd.classList.add('open');
+      btn.classList.add('open');
+    }
+  });
+});
+document.addEventListener('click', closeallmenus);
+
+document.getElementById('actpreset').addEventListener('click', loadstarter);
+document.getElementById('actchaos').addEventListener('click', loadchaos);
+document.getElementById('actcopyurl').addEventListener('click', ()=>setstatus('coming soon!'));
+document.getElementById('actpostcard').addEventListener('click', ()=>setstatus('coming soon!'));
+document.getElementById('acttape').addEventListener('click', tapeglass);
+document.getElementById('actclear').addEventListener('click', ()=>{
+  st.placeditems = [];
+  resetsnowpile();
+  playbeep(160, 0.14, 'sawtooth', 0.05);
+  setstatus('cleared everything!', true);
+});
+document.getElementById('actshake').addEventListener('click', ()=>triggerShake(14));
+document.getElementById('actflip').addEventListener('click', triggerFlip);
+document.getElementById('actundo').addEventListener('click', ()=>{
+  if(st.placeditems.length){
+    const popped = st.placeditems.pop();
+    playbeep(240, 0.07, 'square', 0.04);
+    setstatus('undid ' + popped.type);
+  }
+});
+
+function updateclock(){
+  const d = new Date();
+  let h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, '0');
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  document.getElementById('clocktag').textContent = h + ':' + m + ' ' + ap;
+}
+
 function renderloop(){
   updatesim();
   drawframe(globectx);
@@ -125,5 +182,7 @@ window.onload = function(){
   loadstarter();
   syncuichips();
   syncflakecount();
+  updateclock();
+  setInterval(updateclock, 15000);
   renderloop();
 };

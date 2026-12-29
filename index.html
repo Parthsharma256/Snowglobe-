@@ -7,6 +7,47 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="menubar">
+  <div class="menuleft">
+    <button class="brandbtn" id="btnabout">* SNOWGLOBE</button>
+    <div class="menuwrap">
+      <button class="menubtn" data-menu="mfile">File</button>
+      <div class="dropdown" id="mfile">
+        <button class="dropitem" id="actpreset"><span>Starter Village</span><span>1</span></button>
+        <button class="dropitem" id="actchaos"><span>Chaos Village</span><span>2</span></button>
+        <div class="dropsep"></div>
+        <button class="dropitem" id="actcopyurl"><span>Copy Share Link</span><span>S</span></button>
+        <button class="dropitem" id="actpostcard"><span>Save Postcard PNG</span><span>P</span></button>
+        <button class="dropitem" id="acttape"><span>Tape Cracked Glass</span><span>T</span></button>
+        <div class="dropsep"></div>
+        <button class="dropitem" id="actclear"><span>Wipe Globe</span><span>Del</span></button>
+      </div>
+    </div>
+    <div class="menuwrap">
+      <button class="menubtn" data-menu="mglobe">Globe</button>
+      <div class="dropdown" id="mglobe">
+        <button class="dropitem" id="actshake"><span>Shake Hard</span><span>Space</span></button>
+        <button class="dropitem" id="actflip"><span>Flip Upside Down</span><span>F</span></button>
+        <button class="dropitem" id="actundo"><span>Undo Drop</span><span>Z</span></button>
+      </div>
+    </div>
+    <div class="menuwrap">
+      <button class="menubtn" data-menu="mwin">Windows</button>
+      <div class="dropdown" id="mwin">
+        <button class="dropitem" id="showtools"><span>TOOLS</span></button>
+        <button class="dropitem" id="showcontrols"><span>SKY &amp; NOISE</span></button>
+        <button class="dropitem" id="showreadme"><span>README.TXT</span></button>
+        <div class="dropsep"></div>
+        <button class="dropitem" id="resetwins"><span>Reset Desk</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="menuright">
+    <button class="menubtn" id="btnmute">SFX:ON</button>
+    <span class="clocktag" id="clocktag">11:59 PM</span>
+  </div>
+</div>
+
 <div class="desktop" id="desktop">
   <div class="win" id="wintools">
     <div class="titlebar" data-drag="wintools">

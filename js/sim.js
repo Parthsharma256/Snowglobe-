@@ -247,3 +247,22 @@ export function updatesim(){
     if(p.life <= 0) st.steampuffs.splice(i, 1);
   }
 }
+
+export function loadchaos(){
+  st.placeditems = [
+    {type:'pine',x:64,y:135,v:1,q:1},
+    {type:'cabin',x:84,y:138,v:1,q:0},
+    {type:'fire',x:108,y:144,v:0,q:0},
+    {type:'snowman',x:122,y:145,v:0,q:-1},
+    {type:'cabin',x:152,y:136,v:0,q:1},
+    {type:'pine',x:172,y:135,v:0,q:-1},
+    {type:'lamp',x:135,y:140,v:0,q:0},
+    {type:'train',x:110,y:157,v:0,q:0},
+    {type:'ufo',x:134,y:58,v:0,q:0}
+  ];
+  st.skymode = 'aurora';
+  st.flaketype = 'glitter';
+  syncuichips();
+  triggerShake(9);
+  setstatus('loaded messy.dat!!', true);
+}
