@@ -1,4 +1,4 @@
-import { cw, ch, gcx, gcy, grad, groundy, bayer4, skypals, st, groundprofile } from './state.js';
+import { cw, ch, gcx, gcy, grad, groundy, bayer4, skypals, st, groundprofile, inglobesafe } from './state.js';
 
 export function drawpxring(ctx, cx, cy, rad, col){
   ctx.fillStyle = col;
@@ -254,9 +254,149 @@ function drawlamp(ctx, x, y, lit){
   ctx.fillRect(rx - 1, ry - 17, 3, 4);
 }
 
+function drawsnowman(ctx, x, y, q){
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  const lean = q || -1;
+  const wobble = st.shakepower > 1 ? Math.round(Math.sin(st.tick*0.8)*2) : 0;
+  const hatpop = st.shakepower > 2 ? Math.min(8, Math.round(st.shakepower*0.6)) : 0;
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(rx - 5, ry - 7, 10, 7);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(rx - 4, ry - 6, 8, 5);
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(rx - 4 + lean + wobble, ry - 12, 8, 6);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(rx - 3 + lean + wobble, ry - 11, 6, 4);
+  ctx.fillStyle = '#b82e24';
+  ctx.fillRect(rx - 4 + lean + wobble, ry - 7, 8, 2);
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(rx - 2 + lean + wobble, ry - 10, 1, 1);
+  ctx.fillRect(rx + 1 + lean + wobble, ry - 10, 1, 1);
+  ctx.fillStyle = '#ee7b24';
+  ctx.fillRect(rx + lean + wobble, ry - 9, 3, 1);
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(rx - 4 + lean + wobble, ry - 13 - hatpop, 8, 1);
+  ctx.fillRect(rx - 2 + lean + wobble, ry - 16 - hatpop, 5, 3);
+}
+
+function drawfire(ctx, x, y){
+  const rx = Math.round(x);
+  const ry = Math.round(y);
+  const f = (st.tick >> 2) % 3;
+  drawditherglow(ctx, rx, ry - 5, 9 + f, '#ff9436');
+  ctx.fillStyle = '#4e2f1e';
+  ctx.fillRect(rx - 5, ry - 2, 10, 2);
+  ctx.fillStyle = '#d93d26';
+  ctx.fillRect(rx - 4, ry - 6 - (f===1?1:0), 8, 5);
+  ctx.fillRect(rx - 2, ry - 9 - (f===2?2:0), 4, 4);
+  ctx.fillStyle = '#ffbf36';
+  ctx.fillRect(rx - 2, ry - 6, 4, 4);
+  ctx.fillStyle = '#fff6b8';
+  ctx.fillRect(rx - 1, ry - 4, 2, 2);
+}
+
+function drawtrain(ctx, item){
+  const span = 56;
+  const tx = Math.round(gcx + Math.sin(st.tick*0.018 + item.x)*span);
+  const ty = Math.round(groundprofile(tx) + 12);
+  ctx.fillStyle = '#4f4842';
+  for(let r = gcx - 64; r <= gcx + 64; r += 4){
+    const ry = Math.round(groundprofile(r) + 13);
+    if(inglobesafe(r, ry, 4)) ctx.fillRect(r, ry, 2, 2);
+  }
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(tx - 10, ty - 7, 20, 7);
+  ctx.fillStyle = '#b82e24';
+  ctx.fillRect(tx - 9, ty - 6, 11, 5);
+  ctx.fillStyle = '#24523a';
+  ctx.fillRect(tx + 3, ty - 5, 6, 4);
+  ctx.fillStyle = '#ffdf6b';
+  ctx.fillRect(tx - 8, ty - 5, 3, 2);
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(tx - 2, ty - 9, 2, 3);
+  ctx.fillStyle = '#d99a26';
+  ctx.fillRect(tx - 8, ty - 1, 2, 2);
+  ctx.fillRect(tx - 3, ty - 1, 2, 2);
+  ctx.fillRect(tx + 5, ty - 1, 2, 2);
+  if(st.tick % 14 === 0){
+    st.smokepts.push({x:tx - 1, y:ty - 10, vy:-0.35, life:26});
+  }
+}
+
+function drawufo(ctx, item){
+  const ux = Math.round(item.x + Math.sin(st.tick*0.04 + item.y)*14);
+  const uy = Math.round(item.y + Math.cos(st.tick*0.06)*3);
+  if((st.tick >> 4) % 3 !== 0){
+    ctx.fillStyle = '#7bf5c8';
+    for(let by=3; by<36; by+=2){
+      const hw = 2 + Math.floor(by*0.26);
+      for(let bx=-hw; bx<=hw; bx+=2){
+        if(((bx + by + (st.tick>>2)) & 2) === 0) ctx.fillRect(ux + bx, uy + by, 1, 1);
+      }
+    }
+  }
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(ux - 8, uy - 1, 16, 4);
+  ctx.fillRect(ux - 4, uy - 4, 8, 3);
+  ctx.fillStyle = '#9aa8b8';
+  ctx.fillRect(ux - 7, uy, 14, 2);
+  ctx.fillStyle = '#7bf5c8';
+  ctx.fillRect(ux - 3, uy - 3, 6, 2);
+  ctx.fillStyle = (st.tick & 8) ? '#ff595e' : '#ffe66d';
+  ctx.fillRect(ux - 5, uy, 2, 1);
+  ctx.fillRect(ux + 3, uy, 2, 1);
+}
+
+function drawglassrim(ctx){
+  drawpxring(ctx, gcx, gcy, grad + 1, '#111111');
+  ctx.fillStyle = '#ffffff';
+  const hi = [
+    [-55,-44,3,9],[-52,-52,4,5],[-47,-57,5,3],[-41,-61,4,2]
+  ];
+  for(const h of hi) ctx.fillRect(gcx + h[0], gcy + h[1], h[2], h[3]);
+  if(st.glasscracked){
+    const pts = [
+      [48,-52],[44,-46],[40,-42],[35,-36],[38,-31],[32,-25],
+      [40,-42],[46,-38],[51,-36]
+    ];
+    for(let i=0;i<pts.length-1;i++){
+      if(i === 5) continue;
+      const x0 = gcx + pts[i][0];
+      const y0 = gcy + pts[i][1];
+      const x1 = gcx + pts[i+1][0];
+      const y1 = gcy + pts[i+1][1];
+      const steps = Math.max(Math.abs(x1-x0), Math.abs(y1-y0));
+      for(let s=0;s<=steps;s++){
+        const px = Math.round(x0 + (x1-x0)*(s/Math.max(1,steps)));
+        const py = Math.round(y0 + (y1-y0)*(s/Math.max(1,steps)));
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(px+1, py+1, 1, 1);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px, py, 1, 1);
+      }
+    }
+    if(st.glasstaped){
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(gcx + 31, gcy - 45, 22, 10);
+      ctx.fillStyle = '#e6d6a8';
+      ctx.fillRect(gcx + 32, gcy - 44, 20, 8);
+      ctx.fillStyle = '#d4c18c';
+      for(let tx=33; tx<51; tx+=3) ctx.fillRect(gcx + tx, gcy - 43, 1, 6);
+    }
+  }
+}
+
 export function drawframe(ctx){
   ctx.fillStyle = '#d8d3c5';
   ctx.fillRect(0, 0, cw, ch);
+  ctx.save();
+  ctx.translate(st.shakeox, st.shakeoy);
+  if(st.flipamt > 0.01){
+    ctx.translate(gcx, gcy + 14);
+    ctx.rotate(st.flipamt * Math.PI);
+    ctx.translate(-gcx, -(gcy + 14));
+  }
   ctx.save();
   ctx.beginPath();
   ctx.arc(gcx, gcy, grad, 0, Math.PI*2);
@@ -271,6 +411,10 @@ export function drawframe(ctx){
     if(it.type === 'cabin') drawcabin(ctx, it.x, it.y, it.v, it.q, lit);
     else if(it.type === 'pine') drawpine(ctx, it.x, it.y, it.v, it.q);
     else if(it.type === 'lamp') drawlamp(ctx, it.x, it.y, lit);
+    else if(it.type === 'snowman') drawsnowman(ctx, it.x, it.y, it.q);
+    else if(it.type === 'fire') drawfire(ctx, it.x, it.y);
+    else if(it.type === 'train') drawtrain(ctx, it);
+    else if(it.type === 'ufo') drawufo(ctx, it);
   }
   for(let i=0;i<st.smokepts.length;i++){
     const p = st.smokepts[i];
@@ -279,14 +423,24 @@ export function drawframe(ctx){
       ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
     }
   }
+  for(let i=0;i<st.steampuffs.length;i++){
+    const p = st.steampuffs[i];
+    if((p.life & 1) === 0){
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 1);
+    }
+  }
   for(let i=0;i<st.snowflakes.length;i++){
     const f = st.snowflakes[i];
-    ctx.fillStyle = '#ffffff';
+    if(st.flaketype === 'snow') ctx.fillStyle = '#ffffff';
+    else if(st.flaketype === 'coal') ctx.fillStyle = '#232020';
+    else ctx.fillStyle = (st.tick + i) % 5 === 0 ? '#ffffff' : f.col;
     ctx.fillRect(Math.round(f.x), Math.round(f.y), f.sz, f.sz);
   }
   ctx.restore();
-  drawpxring(ctx, gcx, gcy, grad + 1, '#111111');
+  drawglassrim(ctx);
   drawbase(ctx);
+  ctx.restore();
   if(st.tick % 12 === 0){
     document.getElementById('statcount').textContent = st.snowflakes.length + ' ' + st.flaketype.toUpperCase();
   }
