@@ -187,6 +187,60 @@ document.getElementById('icontrash').addEventListener('click', ()=>{
   setstatus('trashed it!', true);
 });
 
+function tidydesktop(){
+  const pos = {
+    wintools:[14,41],
+    winglobe:[204,19],
+    wincontrols:[718,53],
+    winreadme:[728,432]
+  };
+  Object.keys(pos).forEach(id=>{
+    const el = document.getElementById(id);
+    el.classList.remove('hidden');
+    el.style.left = pos[id][0] + 'px';
+    el.style.top = pos[id][1] + 'px';
+  });
+  focuswin(document.getElementById('winglobe'));
+}
+document.getElementById('resetwins').addEventListener('click', tidydesktop);
+document.getElementById('btnminiglobe').addEventListener('click', tidydesktop);
+
+document.querySelectorAll('.closebox[data-close]').forEach(btn=>{
+  btn.addEventListener('click', ev=>{
+    ev.stopPropagation();
+    document.getElementById(btn.dataset.close).classList.add('hidden');
+    playbeep(300, 0.04, 'square', 0.03);
+  });
+});
+
+let dragwin = null;
+let dragox = 0;
+let dragoy = 0;
+
+document.querySelectorAll('.win').forEach(w=>{
+  w.addEventListener('pointerdown', ()=>focuswin(w));
+});
+
+document.querySelectorAll('.titlebar[data-drag]').forEach(bar=>{
+  bar.addEventListener('pointerdown', ev=>{
+    if(window.innerWidth <= 960 || ev.target.closest('.closebox')) return;
+    dragwin = document.getElementById(bar.dataset.drag);
+    focuswin(dragwin);
+    const rect = dragwin.getBoundingClientRect();
+    dragox = ev.clientX - rect.left;
+    dragoy = ev.clientY - rect.top;
+    bar.setPointerCapture(ev.pointerId);
+  });
+  bar.addEventListener('pointermove', ev=>{
+    if(!dragwin) return;
+    const rawx = Math.max(0, Math.min(window.innerWidth - 100, ev.clientX - dragox));
+    const rawy = Math.max(0, Math.min(window.innerHeight - 60, ev.clientY - dragoy - 26));
+    dragwin.style.left = (Math.round(rawx / 2) * 2) + 'px';
+    dragwin.style.top = (Math.round(rawy / 2) * 2) + 'px';
+  });
+  bar.addEventListener('pointerup', ()=>{ dragwin = null; });
+});
+
 function updateclock(){
   const d = new Date();
   let h = d.getHours();
