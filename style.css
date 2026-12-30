@@ -28,6 +28,16 @@ html,body{
   font-family:'Courier New', Courier, monospace;
   font-size:13px;
 }
+.stuckpx{
+  position:fixed;
+  left:613px;
+  top:241px;
+  width:2px;
+  height:2px;
+  background:#28c840;
+  z-index:999;
+  pointer-events:none;
+}
 .menubar{
   position:fixed;
   top:0;
@@ -110,6 +120,39 @@ html,body{
   margin-top:26px;
   overflow:hidden;
 }
+.deskicons{
+  position:absolute;
+  top:16px;
+  right:16px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  z-index:5;
+}
+.deskicon{
+  width:78px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  background:transparent;
+  border:none;
+  cursor:pointer;
+  color:var(--ink);
+  font-family:inherit;
+  font-size:10px;
+  font-weight:700;
+  padding:3px;
+}
+.deskicon:hover .iconlabel{
+  background:var(--ink);
+  color:var(--win);
+}
+.iconlabel{
+  background:var(--win);
+  padding:1px 4px;
+  border:1px solid var(--ink);
+}
 .win{
   position:absolute;
   background:var(--win);
@@ -143,6 +186,10 @@ html,body{
 }
 .titlepad{width:13px}
 .winbody{padding:7px}
+.win.hidden{display:none}
+.win.inactive .titlebar{
+  background:var(--winbar);
+}
 .closebox{
   width:13px;
   height:13px;
@@ -353,3 +400,20 @@ input[type="range"].pxslider::-moz-range-thumb{
 }
 #btntape{display:none}
 #btntape.show{display:block;background:#e6d5a3}
+#winreadme{
+  left:728px;
+  top:432px;
+  width:248px;
+  z-index:18;
+}
+.readmebody{
+  background:var(--hi);
+  border:1.5px solid var(--ink);
+  padding:7px;
+  font-size:11px;
+  line-height:1.35;
+  user-select:text;
+  -webkit-user-select:text;
+}
+.readmebody p{margin:0 0 5px}
+.readmebody p:last-child{margin:0}

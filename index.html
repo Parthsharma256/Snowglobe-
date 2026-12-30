@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="stuckpx" aria-hidden="true"></div>
 <div class="menubar">
   <div class="menuleft">
     <button class="brandbtn" id="btnabout">* SNOWGLOBE</button>
@@ -49,6 +50,41 @@
 </div>
 
 <div class="desktop" id="desktop">
+  <div class="deskicons">
+    <button class="deskicon" id="iconreadme" title="Open README.TXT">
+      <svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="1" width="9" height="14" fill="#edeae0" stroke="#111" stroke-width="1"/>
+        <rect x="11" y="4" width="2" height="11" fill="#edeae0" stroke="#111" stroke-width="1"/>
+        <rect x="10" y="2" width="3" height="2" fill="#c4c0b4" stroke="#111" stroke-width="1"/>
+        <rect x="4" y="5" width="5" height="1" fill="#111"/>
+        <rect x="4" y="7" width="6" height="1" fill="#111"/>
+        <rect x="4" y="9" width="4" height="1" fill="#111"/>
+        <rect x="4" y="11" width="6" height="1" fill="#111"/>
+      </svg>
+      <span class="iconlabel">README.TXT</span>
+    </button>
+    <button class="deskicon" id="iconpreset" title="Load messy village">
+      <svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="2" width="12" height="12" fill="#edeae0" stroke="#111" stroke-width="1"/>
+        <rect x="4" y="2" width="8" height="4" fill="#b82e24"/>
+        <rect x="6" y="3" width="3" height="2" fill="#edeae0"/>
+        <rect x="4" y="8" width="8" height="6" fill="#d8d3c5" stroke="#111" stroke-width="1"/>
+      </svg>
+      <span class="iconlabel">MESSY.DAT</span>
+    </button>
+    <button class="deskicon" id="icontrash" title="Dump globe into trash">
+      <svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="4" y="2" width="8" height="2" fill="#edeae0" stroke="#111" stroke-width="1"/>
+        <rect x="6" y="1" width="4" height="1" fill="#111"/>
+        <rect x="3" y="4" width="10" height="10" fill="#edeae0" stroke="#111" stroke-width="1"/>
+        <rect x="5" y="6" width="1" height="6" fill="#111"/>
+        <rect x="8" y="6" width="1" height="6" fill="#111"/>
+        <rect x="11" y="6" width="1" height="6" fill="#111"/>
+      </svg>
+      <span class="iconlabel">TRASH</span>
+    </button>
+  </div>
+
   <div class="win" id="wintools">
     <div class="titlebar" data-drag="wintools">
       <button class="closebox" data-close="wintools" aria-label="Close">x</button>
@@ -157,6 +193,23 @@
         <button class="pxbtn" id="btnflip">FLIP!</button>
       </div>
       <button class="pxbtn full" id="btntape">TAPE CRACKED GLASS</button>
+    </div>
+  </div>
+
+  <div class="win" id="winreadme">
+    <div class="titlebar" data-drag="winreadme">
+      <button class="closebox" data-close="winreadme" aria-label="Close">x</button>
+      <span class="titletxt">README.TXT</span>
+      <span class="titlepad"></span>
+    </div>
+    <div class="winbody">
+      <div class="readmebody">
+        <p><b>snowglobe</b></p>
+        <p>dont shake it like 4 times in a row or the glass cracks!!</p>
+        <p>fire melts the snow n ufo steals it</p>
+        <p>u can click the moon too</p>
+        <p>space = shake, f = flip, z = undo</p>
+      </div>
     </div>
   </div>
 

@@ -162,6 +162,31 @@ document.getElementById('actundo').addEventListener('click', ()=>{
   }
 });
 
+function focuswin(el){
+  st.topz++;
+  el.style.zIndex = st.topz;
+  document.querySelectorAll('.win').forEach(w=>w.classList.toggle('inactive', w !== el));
+}
+
+function openwin(id){
+  const el = document.getElementById(id);
+  el.classList.remove('hidden');
+  focuswin(el);
+}
+
+document.getElementById('showtools').addEventListener('click', ()=>openwin('wintools'));
+document.getElementById('showcontrols').addEventListener('click', ()=>openwin('wincontrols'));
+document.getElementById('showreadme').addEventListener('click', ()=>openwin('winreadme'));
+document.getElementById('btnabout').addEventListener('click', ()=>openwin('winreadme'));
+document.getElementById('iconreadme').addEventListener('click', ()=>openwin('winreadme'));
+document.getElementById('iconpreset').addEventListener('click', loadchaos);
+document.getElementById('icontrash').addEventListener('click', ()=>{
+  st.placeditems = [];
+  resetsnowpile();
+  playbeep(140, 0.16, 'sawtooth', 0.05);
+  setstatus('trashed it!', true);
+});
+
 function updateclock(){
   const d = new Date();
   let h = d.getHours();

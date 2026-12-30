@@ -38,6 +38,7 @@ export const st = {
   flipamt: 0,
   fliptimer: 0,
   tick: 0,
+  topz: 30,
   placeditems: [],
   snowflakes: [],
   steampuffs: [],
