@@ -255,6 +255,26 @@ document.querySelectorAll('.titlebar[data-drag]').forEach(bar=>{
   bar.addEventListener('pointerup', ()=>{ dragwin = null; });
 });
 
+document.addEventListener('keydown', ev=>{
+  if(document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  if(ev.code === 'Space'){
+    ev.preventDefault();
+    triggerShake(13);
+  }else if(ev.key === 'f' || ev.key === 'F'){
+    triggerFlip();
+  }else if(ev.key === 't' || ev.key === 'T'){
+    tapeglass();
+  }else if(ev.key === 'z' || ev.key === 'Z'){
+    if(st.placeditems.length){
+      st.placeditems.pop();
+      savestate();
+      setstatus('undid that');
+    }
+  }else if(ev.key === 'p' || ev.key === 'P'){
+    exportpostcard(globecvs);
+  }
+});
+
 function updateclock(){
   const d = new Date();
   let h = d.getHours();
