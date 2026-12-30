@@ -2,6 +2,8 @@
 ![Screenshot](Screenshot/Screenshot_20261230-161857_Chrome.jpg)
 PS:See more in screenshot folde!!!
 
+Try at : https://snowglobe-eosin.vercel.app/
+
 a little retro pixel snowglobe toy i made for christmas!! runs completely in the browser with plain html canvas n web audio, no frameworks or libraries.
 
 Ik a bit late for christmas but it works ;)
