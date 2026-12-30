@@ -1,7 +1,7 @@
-import { cw, ch, st, initstars, syncflakecount, resetsnowpile } from './state.js';
+import { cw, ch, st, initstars, syncflakecount, resetsnowpile, savestate, loadfromhashorstore } from './state.js';
 import { drawframe } from './render.js';
 import { playbeep, stopcarol, stepcarol, resetcarol } from './audio.js';
-import { updatesim, loadstarter, loadchaos, dropitem, removenearest, setstatus, triggerShake, tapeglass, triggerFlip, syncuichips } from './sim.js';
+import { updatesim, loadstarter, loadchaos, dropitem, removenearest, setstatus, triggerShake, tapeglass, triggerFlip, syncuichips, copyshareurl, exportpostcard } from './sim.js';
 
 const globecvs = document.getElementById('globecvs');
 const globectx = globecvs.getContext('2d');
@@ -70,11 +70,13 @@ document.querySelectorAll('#toolgrid .toolbtn').forEach(btn=>{
 document.getElementById('slsnow').addEventListener('input', ev=>{
   st.targetflakes = parseInt(ev.target.value, 10);
   document.getElementById('lblsnow').textContent = st.targetflakes;
+  savestate();
 });
 
 document.getElementById('slwind').addEventListener('input', ev=>{
   st.windval = parseInt(ev.target.value, 10);
   document.getElementById('lblwind').textContent = st.windval;
+  savestate();
 });
 
 document.querySelectorAll('#skychips .pxchip').forEach(btn=>{
@@ -83,6 +85,7 @@ document.querySelectorAll('#skychips .pxchip').forEach(btn=>{
     syncuichips();
     playbeep(420, 0.05, 'triangle', 0.04);
     setstatus('sky set to ' + st.skymode);
+    savestate();
   });
 });
 
@@ -92,6 +95,7 @@ document.querySelectorAll('#flakemode .pxchip').forEach(btn=>{
     syncuichips();
     playbeep(380, 0.05, 'square', 0.04);
     setstatus(st.flaketype === 'coal' ? 'coal rain lol' : 'set to ' + st.flaketype);
+    savestate();
   });
 });
 
@@ -110,9 +114,16 @@ document.querySelectorAll('#carolchips .pxchip').forEach(btn=>{
   });
 });
 
+document.getElementById('plaqueinput').addEventListener('input', ev=>{
+  st.plaquetext = ev.target.value;
+  savestate();
+});
+
 document.getElementById('btnshake').addEventListener('click', ()=>triggerShake(13));
 document.getElementById('btnflip').addEventListener('click', triggerFlip);
 document.getElementById('btntape').addEventListener('click', tapeglass);
+document.getElementById('btnshare').addEventListener('click', copyshareurl);
+document.getElementById('btnpostcard').addEventListener('click', ()=>exportpostcard(globecvs));
 
 document.getElementById('btnmute').addEventListener('click', ev=>{
   st.sfxon = !st.sfxon;
@@ -143,14 +154,15 @@ document.addEventListener('click', closeallmenus);
 
 document.getElementById('actpreset').addEventListener('click', loadstarter);
 document.getElementById('actchaos').addEventListener('click', loadchaos);
-document.getElementById('actcopyurl').addEventListener('click', ()=>setstatus('coming soon!'));
-document.getElementById('actpostcard').addEventListener('click', ()=>setstatus('coming soon!'));
+document.getElementById('actcopyurl').addEventListener('click', copyshareurl);
+document.getElementById('actpostcard').addEventListener('click', ()=>exportpostcard(globecvs));
 document.getElementById('acttape').addEventListener('click', tapeglass);
 document.getElementById('actclear').addEventListener('click', ()=>{
   st.placeditems = [];
   resetsnowpile();
   playbeep(160, 0.14, 'sawtooth', 0.05);
   setstatus('cleared everything!', true);
+  savestate();
 });
 document.getElementById('actshake').addEventListener('click', ()=>triggerShake(14));
 document.getElementById('actflip').addEventListener('click', triggerFlip);
@@ -159,6 +171,7 @@ document.getElementById('actundo').addEventListener('click', ()=>{
     const popped = st.placeditems.pop();
     playbeep(240, 0.07, 'square', 0.04);
     setstatus('undid ' + popped.type);
+    savestate();
   }
 });
 
@@ -185,6 +198,7 @@ document.getElementById('icontrash').addEventListener('click', ()=>{
   resetsnowpile();
   playbeep(140, 0.16, 'sawtooth', 0.05);
   setstatus('trashed it!', true);
+  savestate();
 });
 
 function tidydesktop(){
@@ -258,7 +272,7 @@ function renderloop(){
 
 window.onload = function(){
   initstars();
-  loadstarter();
+  if(!loadfromhashorstore()) loadstarter();
   syncuichips();
   syncflakecount();
   updateclock();

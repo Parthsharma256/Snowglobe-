@@ -98,3 +98,71 @@ export function syncflakecount(){
   while(st.snowflakes.length < st.targetflakes) st.snowflakes.push(spawnflake(true));
   if(st.snowflakes.length > st.targetflakes) st.snowflakes.length = st.targetflakes;
 }
+
+export function savestate(){
+  try{
+    const data = {
+      items:st.placeditems,
+      sky:st.skymode,
+      flake:st.flaketype,
+      snow:st.targetflakes,
+      wind:st.windval,
+      plaque:st.plaquetext,
+      crack:st.glasscracked,
+      tape:st.glasstaped
+    };
+    localStorage.setItem('snowglobe89_v2', JSON.stringify(data));
+  }catch(e){}
+}
+
+export function encodehash(){
+  const compact = {
+    s:st.skymode,
+    f:st.flaketype,
+    n:st.targetflakes,
+    w:st.windval,
+    p:st.plaquetext,
+    c:st.glasscracked ? (st.glasstaped ? 2 : 1) : 0,
+    i:st.placeditems.map(it=>[it.type[0], Math.round(it.x), Math.round(it.y), it.v||0, it.q||0])
+  };
+  return btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+}
+
+export function loadfromhashorstore(){
+  const maptype = {c:'cabin',p:'pine',l:'lamp',s:'snowman',t:'train',f:'fire',u:'ufo'};
+  try{
+    if(location.hash && location.hash.startsWith('#sg=')){
+      const raw = decodeURIComponent(escape(atob(location.hash.slice(4))));
+      const d = JSON.parse(raw);
+      if(d && Array.isArray(d.i)){
+        st.placeditems = d.i.map(a=>({type:maptype[a[0]]||'pine',x:a[1],y:a[2],v:a[3]||0,q:a[4]||0}));
+        if(skypals[d.s]) st.skymode = d.s;
+        if(['snow','glitter','coal'].includes(d.f)) st.flaketype = d.f;
+        if(d.n) st.targetflakes = Math.max(30, Math.min(360, d.n));
+        if(typeof d.w === 'number') st.windval = Math.max(-10, Math.min(10, d.w));
+        if(typeof d.p === 'string') st.plaquetext = d.p.slice(0,22);
+        st.glasscracked = d.c === 1 || d.c === 2;
+        st.glasstaped = d.c === 2;
+        return true;
+      }
+    }
+  }catch(e){}
+  try{
+    const saved = localStorage.getItem('snowglobe89_v2');
+    if(saved){
+      const d = JSON.parse(saved);
+      if(d && Array.isArray(d.items)){
+        st.placeditems = d.items;
+        if(skypals[d.sky]) st.skymode = d.sky;
+        if(['snow','glitter','coal'].includes(d.flake)) st.flaketype = d.flake;
+        if(d.snow) st.targetflakes = Math.max(30, Math.min(360, d.snow));
+        if(typeof d.wind === 'number') st.windval = Math.max(-10, Math.min(10, d.wind));
+        if(typeof d.plaque === 'string') st.plaquetext = (d.plaque === "NORTH POLE '89" ? "NORTH POLE" : d.plaque).slice(0,22);
+        st.glasscracked = !!d.crack;
+        st.glasstaped = !!d.tape;
+        return true;
+      }
+    }
+  }catch(e){}
+  return false;
+}

@@ -1,4 +1,4 @@
-import { cw, gcx, gcy, grad, groundy, skypals, st, groundprofile, inglobesafe, resetsnowpile, spawnflake, syncflakecount } from './state.js';
+import { cw, ch, gcx, gcy, grad, groundy, skypals, st, groundprofile, inglobesafe, resetsnowpile, spawnflake, syncflakecount, savestate, encodehash } from './state.js';
 import { playbeep, playshakerattle } from './audio.js';
 
 let flashid = null;
@@ -31,6 +31,7 @@ export function triggerShake(power){
     playbeep(1420, 0.05, 'sawtooth', 0.06);
     playbeep(980, 0.09, 'square', 0.05);
     setstatus('welp u cracked the glass!!', true);
+    savestate();
     return;
   }
   const quips = [
@@ -53,6 +54,7 @@ export function tapeglass(){
   playbeep(340, 0.06, 'square', 0.04);
   playbeep(440, 0.06, 'square', 0.04);
   setstatus('put tape on it, gud as new!!', true);
+  savestate();
 }
 
 export function triggerFlip(){
@@ -84,6 +86,7 @@ export function loadstarter(){
   document.getElementById('btntape').classList.remove('show');
   resetsnowpile();
   setstatus('loaded starter one');
+  savestate();
 }
 
 export function syncuichips(){
@@ -91,6 +94,7 @@ export function syncuichips(){
   document.getElementById('lblsnow').textContent = st.targetflakes;
   document.getElementById('slwind').value = st.windval;
   document.getElementById('lblwind').textContent = st.windval;
+  document.getElementById('plaqueinput').value = st.plaquetext;
   document.getElementById('btntape').classList.toggle('show', st.glasscracked && !st.glasstaped);
   document.querySelectorAll('#skychips .pxchip').forEach(b=>{
     b.classList.toggle('active', b.dataset.sky === st.skymode);
@@ -119,6 +123,7 @@ export function removenearest(x, y){
     const gone = st.placeditems.splice(best, 1)[0];
     playbeep(210, 0.08, 'sawtooth', 0.04);
     setstatus('removed ' + gone.type);
+    savestate();
   }
 }
 
@@ -161,6 +166,7 @@ export function dropitem(x, y){
     ufo:'ufo!!'
   };
   setstatus(lines[st.curtool] || 'ok.');
+  savestate();
 }
 
 export function updatesim(){
@@ -265,4 +271,60 @@ export function loadchaos(){
   syncuichips();
   triggerShake(9);
   setstatus('loaded messy.dat!!', true);
+  savestate();
+}
+
+function fallbackcopy(str){
+  const ta = document.createElement('textarea');
+  ta.value = str;
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+  playbeep(720, 0.05, 'square', 0.04);
+  setstatus('copied link!!', true);
+}
+
+export function copyshareurl(){
+  const hash = '#sg=' + encodehash();
+  try{ history.replaceState(null, '', hash); }catch(e){}
+  const full = location.href.split('#')[0] + hash;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(full).then(()=>{
+      playbeep(720, 0.05, 'square', 0.04);
+      setstatus('copied link!!', true);
+    }).catch(()=>fallbackcopy(full));
+  }else{
+    fallbackcopy(full);
+  }
+}
+
+export function exportpostcard(globecvs){
+  const pc = document.createElement('canvas');
+  pc.width = 720;
+  pc.height = 760;
+  const px = pc.getContext('2d');
+  px.imageSmoothingEnabled = false;
+  px.fillStyle = '#edeae0';
+  px.fillRect(0, 0, pc.width, pc.height);
+  px.strokeStyle = '#111111';
+  px.lineWidth = 6;
+  px.strokeRect(14, 14, pc.width - 28, pc.height - 28);
+  px.lineWidth = 2;
+  px.strokeRect(24, 24, pc.width - 48, pc.height - 48);
+  px.drawImage(globecvs, 0, 0, cw, ch, 40, 48, 640, 576);
+  px.fillStyle = '#111111';
+  px.font = 'bold 26px Courier New, monospace';
+  px.textAlign = 'center';
+  px.fillText((st.plaquetext || "NORTH POLE").toUpperCase(), 360, 672);
+  px.font = '16px Courier New, monospace';
+  px.fillStyle = '#555249';
+  px.fillText('SNOWGLOBE', 360, 706);
+  const a = document.createElement('a');
+  a.download = 'snowglobe.png';
+  a.href = pc.toDataURL('image/png');
+  a.click();
+  playbeep(660, 0.07, 'square', 0.05);
+  playbeep(880, 0.1, 'square', 0.05);
+  setstatus('saved snowglobe.png!', true);
 }

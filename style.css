@@ -233,6 +233,31 @@ html,body{
   cursor:crosshair;
   touch-action:none;
 }
+.plaquerow{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin-top:6px;
+}
+.plaquelbl{
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.pxinput{
+  flex:1;
+  background:var(--hi);
+  border:2px solid var(--ink);
+  padding:2px 5px;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink);
+  outline:none;
+  user-select:text;
+  -webkit-user-select:text;
+}
+.pxinput:focus{background:#fff8d6}
 .statusbar{
   border-top:2px solid var(--ink);
   background:var(--winbar);
